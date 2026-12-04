@@ -156,6 +156,21 @@ def send_social(items: list[dict]) -> list[dict]:
 SENDERS = {"mail": send_mail, "push": send_push, "calendar": send_calendar, "social": send_social}
 
 
+def ready(kind: str) -> bool:
+    """A kind is asked for only when its provider's secrets are on this server: an item taken without them would wait
+    claimed instead of being sent by the platform's own sender."""
+    env = nw.ENV
+    if kind == "mail":
+        return bool(env.get("SMTP_HOST") and env.get("SMTP_USER") and env.get("SMTP_PASS"))
+    if kind == "push":
+        return pw.service_account() is not None
+    if kind == "calendar":
+        return gcal.service_account() is not None and bool(env.get("GCAL_IMPERSONATE", "").strip())
+    if kind == "social":
+        return any(r() for r, _, _ in sw.PROVIDERS.values())
+    return False
+
+
 def main() -> None:
     if not URL or not KINDS:
         sys.exit("COMM_WORKER_URL and COMM_KINDS are set in worker.env")
@@ -166,6 +181,8 @@ def main() -> None:
     wait = 30
     while True:
         for kind in KINDS:
+            if not ready(kind):
+                continue
             try:
                 got = door(key, {"action": "take", "kind": kind})
                 wait = int(got.get("poll_seconds") or wait)
