@@ -31,3 +31,11 @@ run once on it, and from then on `mumakkin/autodeploy.sh` (cron, every 2 minutes
 | a new `mumakkin/hooks/YYYY-MM-DD-*.sh` | runs it once |
 
 Log on the server: `/var/log/mumakkin-bbb-deploy.log`; the deployed commit: `/var/lib/mumakkin-bbb/deployed`.
+
+## The meetings AI worker (decisions 938-940)
+
+`mumakkin/ai-worker/` installs the platform's transcription worker on this server (`install.sh`, run by
+`autodeploy.sh` when the folder changes). It asks the platform for work with its own device key, never while a meeting
+is running here, and within the share of the server set in `worker.env`. Two private values are put on the server by
+the manager himself, never through GitHub: `/etc/mumakkin/ai-worker.key` (the key the platform shows once when the
+device «خادم الاجتماعات» is registered) and `/etc/mumakkin/ai-worker.env` (`HF_TOKEN=…`).

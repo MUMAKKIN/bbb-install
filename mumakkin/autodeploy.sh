@@ -4,8 +4,9 @@
 #   1. fast-forwards the server's checkout /opt/mumakkin-bbb (never merges or keeps local changes),
 #   2. runs the installer again when bbb-install.sh or mumakkin/settings.env changed (it upgrades in place),
 #   3. applies MUMAKKIN's settings (configure.sh) when they or the branding files changed,
-#   4. runs each new script in mumakkin/hooks/ once (a one-time change: a file named by date),
-#   5. writes what it did to /var/log/mumakkin-bbb-deploy.log and the deployed commit to /var/lib/mumakkin-bbb/deployed.
+#   4. installs or updates the meetings AI worker when mumakkin/ai-worker/ changed,
+#   5. runs each new script in mumakkin/hooks/ once (a one-time change: a file named by date),
+#   6. writes what it did to /var/log/mumakkin-bbb-deploy.log and the deployed commit to /var/lib/mumakkin-bbb/deployed.
 # A failing step stops the run and leaves the deployed commit where it was, so the next run tries again.
 set -uo pipefail
 REPO=/opt/mumakkin-bbb; STATE=/var/lib/mumakkin-bbb; LOG=/var/log/mumakkin-bbb-deploy.log
@@ -32,6 +33,11 @@ fi
 if changed '^mumakkin/(configure\.sh|branding/)'; then
   log "configure"
   bash mumakkin/configure.sh "$REPO" >> "$LOG" 2>&1 || { log "configure failed"; exit 1; }
+fi
+# the meetings AI worker (decisions 938-940): when its files or values change (on the very first run too)
+if changed '^mumakkin/ai-worker/'; then
+  log "ai-worker"
+  bash mumakkin/ai-worker/install.sh >> "$LOG" 2>&1 || { log "ai-worker failed"; exit 1; }
 fi
 for h in mumakkin/hooks/*.sh; do
   [ -e "$h" ] || continue
