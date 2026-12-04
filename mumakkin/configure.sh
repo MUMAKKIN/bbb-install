@@ -31,11 +31,27 @@ say "served at https://${HOST}/mumakkin/"
 
 echo "== 2. Meeting interface (HTML5 client): Arabic by default, MUMAKKIN name and logo area"
 touch "$HTML5"
-yq -i '.public.app.defaultSettings.application.overrideLocale = "ar"' "$HTML5"
-yq -i '.public.app.clientTitle = "اجتماعات مُمكِّن"' "$HTML5"
-yq -i '.public.app.appName = "اجتماعات مُمكِّن"' "$HTML5"
-yq -i '.public.app.branding.displayBrandingArea = true' "$HTML5"
-say "$(yq -o=json -I=0 '.public.app | {"locale": .defaultSettings.application.overrideLocale, "title": .clientTitle, "branding": .branding.displayBrandingArea}' "$HTML5")"
+# the YAML override file is edited with python3 (always present on Ubuntu, with PyYAML for cloud-init); no yq needed
+python3 - "$HTML5" <<'PY'
+import sys, json, yaml
+path = sys.argv[1]
+doc = yaml.safe_load(open(path, encoding="utf-8")) or {}
+def put(keys, value):
+    d = doc
+    for k in keys[:-1]:
+        if not isinstance(d.get(k), dict):
+            d[k] = {}
+        d = d[k]
+    d[keys[-1]] = value
+put(["public", "app", "defaultSettings", "application", "overrideLocale"], "ar")
+put(["public", "app", "clientTitle"], "اجتماعات مُمكِّن")
+put(["public", "app", "appName"], "اجتماعات مُمكِّن")
+put(["public", "app", "branding", "displayBrandingArea"], True)
+yaml.safe_dump(doc, open(path, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+app = doc["public"]["app"]
+print("  " + json.dumps({"locale": app["defaultSettings"]["application"]["overrideLocale"], "title": app["clientTitle"],
+                         "branding": app["branding"]["displayBrandingArea"]}, ensure_ascii=False))
+PY
 
 echo "== 3. bbb-web: logo, first slide and Arabic welcome"
 touch "$WEB"
