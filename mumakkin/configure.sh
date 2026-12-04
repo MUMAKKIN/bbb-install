@@ -44,8 +44,8 @@ def put(keys, value):
         d = d[k]
     d[keys[-1]] = value
 put(["public", "app", "defaultSettings", "application", "overrideLocale"], "ar")
-put(["public", "app", "clientTitle"], "اجتماعات مُمكِّن")
-put(["public", "app", "appName"], "اجتماعات مُمكِّن")
+put(["public", "app", "clientTitle"], "مُمكِّن الاجتماعات واللقاءات")
+put(["public", "app", "appName"], "مُمكِّن الاجتماعات واللقاءات")
 put(["public", "app", "branding", "displayBrandingArea"], True)
 yaml.safe_dump(doc, open(path, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
 app = doc["public"]["app"]
