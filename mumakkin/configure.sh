@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # MUMAKKIN settings for the meetings server (analysis one-client-journey v49, decisions 917 Arabic and 918 identity).
 # Safe to run again: it only writes MUMAKKIN's own override files and prints every value it sets.
-#   sudo bash configure.sh <commit-of-MUMAKKIN/bbb-install>
-# The commit pins the branding files to the reviewed copy in this repository (our GitHub is the only source).
+#   sudo bash configure.sh <checkout-of-MUMAKKIN/bbb-install>     (what autodeploy.sh runs: the files of that checkout)
+#   sudo bash configure.sh <commit-of-MUMAKKIN/bbb-install>       (by hand: the files of that commit on GitHub)
+# Either way the files come from this repository only (our GitHub is the only source).
 set -euo pipefail
-COMMIT="${1:?the commit of MUMAKKIN/bbb-install to take the branding files from}"
-SRC="https://raw.githubusercontent.com/MUMAKKIN/bbb-install/${COMMIT}/mumakkin/branding"
+FROM="${1:?a checkout directory or a commit of MUMAKKIN/bbb-install}"
+if [ -d "$FROM" ]; then SRC="$FROM/mumakkin/branding"; COMMIT="$(git -C "$FROM" rev-parse HEAD 2>/dev/null || echo local)"
+else COMMIT="$FROM"; SRC="https://raw.githubusercontent.com/MUMAKKIN/bbb-install/${COMMIT}/mumakkin/branding"; fi
 HOST="$(bbb-conf --secret | awk '/URL:/ {print $2}' | sed -E 's#^https?://##; s#/.*##')"
 ASSETS=/var/www/bigbluebutton-default/assets/mumakkin
 HTML5=/etc/bigbluebutton/bbb-html5.yml
@@ -14,7 +16,10 @@ say() { printf '  %s\n' "$*"; }
 
 echo "== 1. Branding files from MUMAKKIN/bbb-install@${COMMIT:0:7}"
 mkdir -p "$ASSETS"
-for f in default.pdf logo.png; do curl -fsSL "$SRC/$f" -o "$ASSETS/$f"; say "$f $(stat -c %s "$ASSETS/$f") bytes"; done
+for f in default.pdf logo.png; do
+  if [ -d "$SRC" ]; then cp "$SRC/$f" "$ASSETS/$f"; else curl -fsSL "$SRC/$f" -o "$ASSETS/$f"; fi
+  say "$f $(stat -c %s "$ASSETS/$f") bytes"
+done
 cat > /usr/share/bigbluebutton/nginx/mumakkin-assets.nginx <<'NGINX'
 # MUMAKKIN branding files (configure.sh)
 location /mumakkin/ {

@@ -19,3 +19,15 @@ package list and packages are kept as a GitHub release of this repository, so th
 1. Fetch the source branch, read the diff of `bbb-install.sh` against the tag in use.
 2. Merge it into `main` and update the table above.
 3. Run the install command with the new commit on the meetings server (it upgrades in place).
+
+## How the server is controlled: from GitHub only
+The meetings server follows this repository like the platform's server follows its own: `mumakkin/bootstrap.sh` is
+run once on it, and from then on `mumakkin/autodeploy.sh` (cron, every 2 minutes) takes every new commit on `main`:
+
+| Changed on GitHub | What the server does |
+|---|---|
+| `mumakkin/settings.env` or `bbb-install.sh` | runs the installer again with those values (upgrades in place) |
+| `mumakkin/configure.sh` or `mumakkin/branding/` | applies MUMAKKIN's Arabic, name, logo, first slide and colours |
+| a new `mumakkin/hooks/YYYY-MM-DD-*.sh` | runs it once |
+
+Log on the server: `/var/log/mumakkin-bbb-deploy.log`; the deployed commit: `/var/lib/mumakkin-bbb/deployed`.
