@@ -1,0 +1,21 @@
+# MUMAKKIN copy of the BigBlueButton installer
+
+This repository is MUMAKKIN's reviewed copy of [bigbluebutton/bbb-install](https://github.com/bigbluebutton/bbb-install)
+(LGPL-3.0, see `LICENSE`). The meetings server installs and updates from here only, never straight from the source.
+
+| | |
+|---|---|
+| Source branch | `v4.0.x-release` |
+| Source commit | `3e5473675f054f0b31c8fa613c6c6b69f3502161` (2026-11-16) |
+| `bbb-install.sh` SHA-256 | `9f376b7c0a95b589ac2810fc310c0ceacbb0c63d014925293095f368fbe6b411` |
+| BigBlueButton line | `noble-400` (4.0 on Ubuntu 24.04) |
+| Reviewed on | 2026-12-04 |
+| Tag | `mumakkin-v4.0-2026-12-04` |
+
+The packages it installs are signed by BigBlueButton (apt checks the signature); after each install the server's exact
+package list and packages are kept as a GitHub release of this repository, so the server can be rebuilt as it was.
+
+## Taking a newer version
+1. Fetch the source branch, read the diff of `bbb-install.sh` against the tag in use.
+2. Merge it into `main`, update the table above, add a new `mumakkin-v…` tag.
+3. Run the install command with the new tag on the meetings server (it upgrades in place).
