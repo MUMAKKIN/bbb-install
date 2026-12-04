@@ -39,6 +39,11 @@ if changed '^mumakkin/ai-worker/'; then
   log "ai-worker"
   bash mumakkin/ai-worker/install.sh >> "$LOG" 2>&1 || { log "ai-worker failed"; exit 1; }
 fi
+# the communication sender (decisions 963, 964, 975-977): when its files or values change (on the very first run too)
+if changed '^mumakkin/comm-worker/'; then
+  log "comm-worker"
+  bash mumakkin/comm-worker/install.sh >> "$LOG" 2>&1 || { log "comm-worker failed"; exit 1; }
+fi
 for h in mumakkin/hooks/*.sh; do
   [ -e "$h" ] || continue
   grep -qxF "$h" "$STATE/hooks.done" 2>/dev/null && continue

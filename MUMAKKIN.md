@@ -39,3 +39,12 @@ Log on the server: `/var/log/mumakkin-bbb-deploy.log`; the deployed commit: `/va
 is running here, and within the share of the server set in `worker.env`. Two private values are put on the server by
 the manager himself, never through GitHub: `/etc/mumakkin/ai-worker.key` (the key the platform shows once when the
 device «خادم الاجتماعات» is registered) and `/etc/mumakkin/ai-worker.env` (`HF_TOKEN=…`).
+
+## The communication sender (decisions 963, 964, 975-977)
+
+`mumakkin/comm-worker/` sends what the platform hands it through its door (`/api/public/worker`): mail, app
+notifications, calendar events and social posts, with the same code the platform server used, and reports each result
+back. It holds no database key. The manager registers the worker in the platform with its kinds of work and puts on
+the server `/etc/mumakkin/comm-worker.key` and `/etc/mumakkin/comm-worker.env` (the providers' secrets). A kind moves
+here when its platform sender is switched off in the setting `one.workers.platform_senders`; switching it back on is
+the rollback.
